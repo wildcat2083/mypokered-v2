@@ -977,3 +977,8 @@ ENDC
 SECTION "bank38", ROMX
 INCLUDE "engine/debug/debug.asm"
 INCLUDE "engine/debug/debug_addr_labels.asm"
+
+
+SECTION "Net Menu", ROMX
+
+INCLUDE "engine/menus/net_menu.asm"
