@@ -3177,6 +3177,12 @@ wThrowingMasterBall:: ds 1    ; set by MoveAnimation only while a Master Ball th
                               ; throw itself -- that's why a one-time palette write from
                               ; outside PlayAnimation never actually took visual effect)
 
+SECTION "Net Bridge", WRAM0
+
+wNetCmd:: ds 1
+wNetResult:: ds 1
+wNetText:: ds 40
+
 SECTION "Stack", WRAM0
 
 wStack::

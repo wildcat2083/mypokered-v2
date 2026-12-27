@@ -23,7 +23,7 @@ PlayerPCMenu:
 	set 5, [hl]
 	call LoadScreenTilesFromBuffer2
 	hlcoord 0, 0
-	ld b, $8
+	ld b, $a
 	ld c, $e
 	call TextBoxBorder
 	call UpdateSprites
@@ -37,7 +37,7 @@ PlayerPCMenu:
 	ld [hli], a ; wTopMenuItemX
 	inc hl
 	inc hl
-	ld a, 3
+	ld a, 4
 	ld [hli], a ; wMaxMenuItem
 	ld a, A_BUTTON | B_BUTTON
 	ld [hli], a ; wMenuWatchedKeys
@@ -61,6 +61,8 @@ PlayerPCMenu:
 	jp z, PlayerPCDeposit
 	dec a
 	jp z, PlayerPCToss
+	dec a
+	jp z, PlayerPCNetwork
 
 ExitPlayerPC:
 	ld a, [wFlags_0xcd60]
@@ -82,6 +84,89 @@ ExitPlayerPC:
 	xor a
 	ld [wDoNotWaitForButtonPressAfterDisplayingText], a
 	ret
+
+PlayerPCNetwork:
+	xor a
+	ld [wCurrentMenuItem], a
+.menu
+	call LoadScreenTilesFromBuffer2
+	hlcoord 0, 0
+	ld b, $a
+	ld c, $e
+	call TextBoxBorder
+	call UpdateSprites
+	hlcoord 2, 2
+	ld de, NetMenuEntries
+	call PlaceString
+	ld hl, wTopMenuItemY
+	ld a, 2
+	ld [hli], a ; wTopMenuItemY
+	dec a
+	ld [hli], a ; wTopMenuItemX
+	inc hl
+	inc hl
+	ld a, 4
+	ld [hli], a ; wMaxMenuItem
+	ld a, A_BUTTON | B_BUTTON
+	ld [hli], a ; wMenuWatchedKeys
+	xor a
+	ld [hl], a
+	ld hl, NetWhichText
+	call PrintText
+	call HandleMenuInput
+	bit 1, a
+	jp nz, PlayerPCMenu
+	call PlaceUnfilledArrowMenuCursor
+	ld a, [wCurrentMenuItem]
+	cp 4 ; BACK
+	jp z, PlayerPCMenu
+	push af
+	xor a
+	ld [wNetResult], a
+	pop af
+	push af
+	inc a
+	ld [wNetCmd], a
+	ld b, 0 ; up to 256 frames, about 4 seconds
+.wait
+	call DelayFrame
+	ld a, [wNetResult]
+	and a
+	jr nz, .reply
+	dec b
+	jr nz, .wait
+	ld hl, NetNoSignalText
+	jr .print
+.reply
+	ld hl, NetReplyText
+.print
+	call PrintText
+	xor a
+	ld [wNetCmd], a
+	pop af
+	ld [wCurrentMenuItem], a
+	jp .menu
+
+NetMenuEntries:
+	db   "DNS"
+	next "DOMAIN CTRL"
+	next "SERVERS"
+	next "INTERNET"
+	next "BACK@"
+
+NetWhichText:
+	text "Check what?"
+	done
+
+NetNoSignalText:
+	text "No signal from"
+	line "the lab..."
+	prompt
+
+NetReplyText:
+	text_ram wNetText
+	text ""
+	prompt
 
 PlayerPCDeposit:
 	xor a
@@ -244,6 +329,7 @@ PlayersPCMenuEntries:
 	db   "WITHDRAW ITEM"
 	next "DEPOSIT ITEM"
 	next "TOSS ITEM"
+	next "NETWORK"
 	next "LOG OFF@"
 
 TurnedOnPC2Text:
